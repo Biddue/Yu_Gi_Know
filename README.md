@@ -7,3 +7,15 @@ Fonti dei dati: [Yugipedia](https://yugipedia.com) (storico delle Forbidden & Li
 e [YGOPRODeck](https://ygoprodeck.com) (dati e immagini delle carte).
 
 Progetto di fan non ufficiale, non affiliato né approvato da Konami.
+
+## Dati
+
+Regola: conta il punto peggiore raggiunto da una carta in tutte le Forbidden & Limited List TCG
+(bandita almeno una volta / limitata o semi-limitata almeno una volta / mai in lista).
+
+```
+node scripts/fetch-data.mjs      # scarica banlist e carte in data/raw (non committato)
+node scripts/pick-unlimited.mjs  # sceglie ~300 carte mai in lista (LISTA-CARTE-LIBERE.md)
+node scripts/fetch-images.mjs    # scarica le immagini in public/cards (WebP, 560px)
+node scripts/build-cards.mjs     # public/cards.json, già nell'ordine delle partite (5 al giorno)
+```
