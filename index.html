@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- fase di test: niente risultati sui motori di ricerca. Da togliere al lancio. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Ogni giorno 5 carte di Yu-Gi-Oh!: indovina fin dove sono arrivate nella Forbidden &amp; Limited List TCG.">
+  <title>Yu-Gi-Know!</title>
+  <meta name="theme-color" content="#07081a">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+</head>
+<body>
+  <main id="app" class="app">
+    <header class="top">
+      <h1 class="title">Yu-Gi-Know!</h1>
+      <p class="date" id="date"></p>
+    </header>
+
+    <section id="play" class="game" hidden>
+      <div id="progress" class="progress" role="img"></div>
+      <div class="card-area">
+        <div class="card-wrap">
+          <figure class="card" id="card">
+            <img id="card-img" alt="" decoding="async">
+          </figure>
+          <div class="card-stamp" id="card-stamp" aria-hidden="true"></div>
+          <button type="button" class="card-zoom" id="btn-zoom" aria-label="Ingrandisci la carta">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="choices" role="group" aria-label="Fin dove è arrivata in banlist?">
+          <button type="button" class="choice is-ban" id="btn-ban" aria-pressed="false">
+            <span class="choice-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span>
+            <span class="choice-label">Bandita</span>
+          </button>
+          <button type="button" class="choice is-lim" id="btn-lim" aria-pressed="false">
+            <span class="choice-dot" aria-hidden="true">1–2</span>
+            <span class="choice-label">Limitata</span>
+          </button>
+          <button type="button" class="choice is-free" id="btn-free" aria-pressed="false">
+            <span class="choice-dot" aria-hidden="true">3</span>
+            <span class="choice-label">Mai toccata</span>
+          </button>
+        </div>
+        <div class="box" id="message" aria-live="polite"></div>
+        <button type="button" class="action" id="btn-action" disabled>Conferma</button>
+      </div>
+    </section>
+
+    <section id="summary" class="summary" hidden>
+      <h2 id="score" class="score"></h2>
+      <div id="summary-grid" class="summary-grid" role="img"></div>
+      <pre id="share-preview" class="share-preview"></pre>
+      <button type="button" class="action is-next" id="btn-share">Condividi risultato</button>
+      <p class="hint">Il risultato condiviso non rivela né le carte né le risposte giuste.</p>
+      <p class="next" id="next"></p>
+    </section>
+
+    <p id="status" class="status">Caricamento…</p>
+
+    <footer class="foot">
+      <button type="button" class="link" id="btn-info">Info e crediti</button>
+      <span class="link plain">Designed by Bruno</span>
+    </footer>
+  </main>
+
+  <!-- zoom: la carta così com'è a schermo, ingrandita; un tocco ovunque chiude -->
+  <dialog id="zoom" class="zoom" tabindex="-1" aria-label="Carta ingrandita. Tocca per chiudere"><div class="zoom-box" id="zoom-box"></div></dialog>
+
+  <dialog id="welcome" class="info" tabindex="-1" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">Ciao!</h2>
+    <p>Ogni giorno 5 carte di Yu-Gi-Oh!. Per ognuna devi indovinare <strong>fin dove è arrivata nella Forbidden &amp; Limited List TCG</strong>, in tutta la sua storia:</p>
+    <ul class="rules">
+      <li><strong>Bandita</strong>: almeno una volta non si poteva giocare.</li>
+      <li><strong>Limitata</strong>: almeno una volta ridotta a 1 o 2 copie, ma mai bandita.</li>
+      <li><strong>Mai toccata</strong>: sempre giocabile in 3 copie.</li>
+    </ul>
+    <p>Conta il momento peggiore. Una carta bandita nel 2005 e oggi libera? <strong>Bandita.</strong></p>
+    <form method="dialog" class="dialog-actions"><button class="action is-next dialog-btn">OK</button></form>
+  </dialog>
+
+  <dialog id="info" class="info" tabindex="-1" aria-labelledby="info-title">
+    <h2 id="info-title">Info e Crediti</h2>
+    <p>Ogni giorno 5 carte di Yu-Gi-Oh!. Per ognuna devi indovinare <strong>fin dove è arrivata nella Forbidden &amp; Limited List TCG</strong>: bandita almeno una volta, limitata (1 o 2 copie) almeno una volta ma mai bandita, oppure mai toccata. Conta il momento peggiore, in tutta la storia della carta.</p>
+    <p>Sono considerate tutte le liste TCG del formato Advanced, dalla prima del maggio 2002 a oggi. Nelle liste più vecchie, fino all'agosto 2004, non esistevano carte bandite. Le carte cambiano a mezzanotte, ora italiana.</p>
+    <p class="legal"><strong>Privacy:</strong> niente cookie, account o statistiche. I tuoi progressi restano solo nel tuo browser. Il sito è ospitato da GitHub: come per qualsiasi sito, i suoi server vedono il tuo indirizzo IP.</p>
+    <p class="legal">Yu-Gi-Know! è un progetto gratuito, senza scopo di lucro, creato da fan. Non è affiliato né approvato da Konami. Yu-Gi-Oh! e le immagini delle carte sono proprietà di Konami e dei rispettivi titolari. Storico delle liste da <a href="https://yugipedia.com" target="_blank" rel="noopener noreferrer">Yugipedia</a> (CC BY-SA), dati e immagini delle carte da <a href="https://ygoprodeck.com" target="_blank" rel="noopener noreferrer">YGOPRODeck</a>.</p>
+    <form method="dialog" class="dialog-actions"><button class="action is-next dialog-btn">Chiudi</button></form>
+  </dialog>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
