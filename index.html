@@ -67,10 +67,17 @@
     </footer>
   </main>
 
+  <!-- telefono in orizzontale: il gioco non ci sta, si chiede di girarlo -->
+  <div class="rotate" role="status">
+    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="6" width="16" height="28" rx="3"/><path d="M22 29h4"/><path d="M10 38a16 16 0 0 0 26 4"/><path d="M36 36v6h-6"/></svg>
+    <p>Gira il telefono in verticale per giocare</p>
+  </div>
+
   <!-- zoom: la carta così com'è a schermo, ingrandita; un tocco ovunque chiude -->
   <dialog id="zoom" class="zoom" tabindex="-1" aria-label="Carta ingrandita. Tocca per chiudere"><div class="zoom-box" id="zoom-box"></div></dialog>
 
   <dialog id="welcome" class="info" tabindex="-1" aria-labelledby="welcome-title">
+    <form method="dialog" class="dialog-x-wrap"><button class="dialog-x" aria-label="Chiudi"><span aria-hidden="true">✕</span></button></form>
     <h2 id="welcome-title">Ciao!</h2>
     <p>Ogni giorno 5 carte di Yu-Gi-Oh!. Per ognuna devi indovinare <strong>fin dove è arrivata nella Forbidden &amp; Limited List TCG</strong>, in tutta la sua storia:</p>
     <ul class="rules">
@@ -83,6 +90,7 @@
   </dialog>
 
   <dialog id="info" class="info" tabindex="-1" aria-labelledby="info-title">
+    <form method="dialog" class="dialog-x-wrap"><button class="dialog-x" aria-label="Chiudi"><span aria-hidden="true">✕</span></button></form>
     <h2 id="info-title">Info e Crediti</h2>
     <p>Ogni giorno 5 carte di Yu-Gi-Oh!. Per ognuna devi indovinare <strong>fin dove è arrivata nella Forbidden &amp; Limited List TCG</strong>: bandita almeno una volta, limitata (1 o 2 copie) almeno una volta ma mai bandita, oppure mai toccata. Conta il momento peggiore, in tutta la storia della carta.</p>
     <p>Sono considerate tutte le liste TCG del formato Advanced, dalla prima del maggio 2002 a oggi. Nelle liste più vecchie, fino all'agosto 2004, non esistevano carte bandite. Le carte cambiano a mezzanotte, ora italiana.</p>

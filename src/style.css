@@ -147,12 +147,24 @@ a { color: var(--gold); }
 .box.is-win { border-color: rgb(90 215 120 / 0.7); background: rgb(20 60 36 / 0.85); }
 .box.is-lose { border-color: rgb(235 70 60 / 0.7); background: rgb(70 18 22 / 0.85); }
 .box-title { display: block; margin-bottom: 3px; font-size: 15px; color: #fff; }
-.history { margin: 0; padding: 0; list-style: none; }
-.history li { padding-left: 14px; position: relative; font-variant-numeric: tabular-nums; }
-.history li::before { content: ''; position: absolute; left: 0; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); }
-.history .st-F { --c: var(--ban); }
-.history .st-L, .history .st-S { --c: var(--lim); }
-.history .st-U { --c: var(--free); }
+.box-sub { display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+/* dopo la risposta il box cresce quanto serve al grafico (la carta si riduce di poco) */
+.box.is-win, .box.is-lose { height: auto; min-height: clamp(92px, 14dvh, 118px); overflow: visible; }
+
+/* grafico della storia: livelli 0–3 copie nel tempo, periodo decisivo in evidenza */
+.chart { display: block; margin-top: 6px; overflow: visible; }
+.chart text { font: 11px var(--font-body); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .lbl { font-weight: 700; fill: var(--hc-text); }
+.chart .lv { font-size: 10px; }
+.chart .grid { stroke: rgb(255 255 255 / 0.08); }
+.chart .band-lim { fill: var(--lim); opacity: 0.12; }
+.chart .band-ban { fill: var(--ban); opacity: 0.12; }
+.chart .col { fill: var(--hc); opacity: 0.22; }
+.chart .step { fill: none; stroke: var(--muted); stroke-opacity: 0.8; stroke-width: 2; stroke-linejoin: round; }
+.chart .hl { fill: none; stroke: var(--hc); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.chart.is-ban { --hc: var(--ban); --hc-text: #ff8a80; }
+.chart.is-lim { --hc: var(--lim); --hc-text: #f7c06a; }
+.chart.is-free { --hc: var(--free); --hc-text: #7fe0ad; }
 
 /* bottone d'azione: Conferma (oro) e Prossima carta / Condividi */
 .action {
@@ -195,11 +207,19 @@ a { color: var(--gold); }
 }
 .info::backdrop { background: rgb(0 0 0 / 0.72); }
 .info:focus, .info:focus-visible { outline: none; }
-.info h2 { margin-top: 0; font: 700 21px/1.25 var(--font-body); color: var(--gold); }
+.info h2 { margin-top: 0; padding-right: 30px; font: 700 21px/1.25 var(--font-body); color: var(--gold); }
 .info p, .info li { font-size: 15px; }
 .info .rules { padding-left: 20px; margin: 0 0 12px; }
 .info .rules li { margin-bottom: 4px; }
 .info .legal { font-size: 12.5px; color: var(--muted); }
+/* ✕ in alto a destra, sempre visibile anche quando il testo scorre */
+.dialog-x-wrap { position: sticky; top: 0; z-index: 1; height: 0; margin: 0; display: flex; justify-content: flex-end; }
+.dialog-x {
+  width: 36px; height: 36px; margin: -10px -12px 0 0; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--panel-border); background: #11133a; color: var(--text);
+  font-size: 16px; line-height: 1;
+}
+@media (hover: hover) { .dialog-x:hover { filter: brightness(1.3); } }
 .dialog-actions { display: flex; justify-content: center; margin-top: 18px; }
 .dialog-btn { width: min(200px, 100%); }
 
@@ -218,6 +238,28 @@ a { color: var(--gold); }
   .app { padding-top: calc(max(10px, env(safe-area-inset-top)) + 20px); }
   .foot { margin-top: 16px; }
 }
+/* rete di sicurezza per schermi molto bassi (telefono in orizzontale, finestre basse):
+   la pagina scorre invece di nascondere bottoni e Conferma sotto il bordo */
+@media (max-height: 560px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100dvh; }
+  .game { flex: none; }
+  .card-area { flex: none; height: max(180px, 100dvh - 150px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .card, .card-stamp, .choice, .choice-dot, .action { transition: none; }
+}
+
+/* telefono in orizzontale (schermo basso e touch): al posto del gioco, l'invito a girarlo.
+   Una pagina web non può bloccare la rotazione; le finestre basse su desktop restano gestite sopra (la pagina scorre). */
+.rotate { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 14px;
+    padding: 24px; text-align: center; color: var(--text);
+  }
+  .rotate svg { width: 56px; height: 56px; color: var(--muted); }
+  .rotate p { margin: 0; font-size: 17px; font-weight: 700; }
+  .app { visibility: hidden; }
+  dialog[open] { display: none !important; }
 }

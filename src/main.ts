@@ -1,6 +1,7 @@
 import './style.css';
 import { CARDS_PER_DAY, cardsForDay, dayIndex, dayLabel, msToNextDay } from './daily';
-import type { Answer, Card, DayState, ListStatus, Segment } from './types';
+import { historyNodes } from './history';
+import type { Answer, Card, DayState } from './types';
 
 const GAME_NAME = 'Yu-Gi-Know!';
 const STORAGE_KEY = 'ygk:day';
@@ -73,6 +74,7 @@ function select(choice: Answer | null) {
 }
 
 function action() {
+  const advancing = state.revealed;
   if (state.revealed) {
     state.current++;
     state.pending = null;
@@ -83,6 +85,8 @@ function action() {
   }
   save();
   render();
+  // il bottone appena premuto diventa un Conferma disattivato (o sparisce): il focus va avanti, non si perde
+  if (advancing) (done() ? el.btnShare : choiceBtns[0][0]).focus({ preventScroll: true });
 }
 
 // ---------- testi ----------
@@ -91,30 +95,6 @@ const ANSWER_TEXT: Record<Answer, { title: string; body: string }> = {
   lim: { title: 'Limitata', body: 'Almeno una volta ridotta a 1 o 2 copie, ma mai bandita.' },
   free: { title: 'Mai toccata', body: 'Mai finita in nessuna lista: sempre giocabile in 3 copie.' },
 };
-const STATUS_NAME: Record<ListStatus, string> = { F: 'Bandita', L: 'Limitata', S: 'Semi-limitata', U: 'Libera' };
-const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-const month = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
-
-/** Storia della carta nelle liste, una riga per periodo. */
-function historyNodes(h: Segment[]): Node[] {
-  if (!h.length) {
-    const p = document.createElement('span');
-    p.textContent = 'Mai finita in una Forbidden & Limited List TCG: sempre giocabile in 3 copie.';
-    return [p];
-  }
-  const ol = document.createElement('ol');
-  ol.className = 'history';
-  for (const seg of h) {
-    const li = document.createElement('li');
-    li.className = `st-${seg.s}`;
-    const b = document.createElement('b');
-    b.textContent = STATUS_NAME[seg.s];
-    li.append(b, ` ${month(seg.from)} – ${seg.to ? month(seg.to) : 'oggi'}`);
-    ol.append(li);
-  }
-  return [ol];
-}
-
 // ---------- render ----------
 function renderProgress() {
   let answered = 0, right = 0;
@@ -145,6 +125,12 @@ function setMessage(title: string, body: string | Node[], result: 'win' | 'lose'
     p.textContent = body;
     el.message.replaceChildren(strong, p);
   } else el.message.replaceChildren(strong, ...body);
+}
+
+/** Larghezza utile del box, per disegnare il grafico della storia alla misura giusta. */
+function boxWidth() {
+  const cs = getComputedStyle(el.message);
+  return Math.floor(el.message.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
 }
 
 function renderCard() {
@@ -178,7 +164,7 @@ function renderCard() {
   el.btnAction.removeAttribute('aria-label');
   if (shown) {
     const t = ANSWER_TEXT[c.answer];
-    setMessage(ok ? `Giusto! ${t.title}` : `Sbagliato! Era ${t.title.toLowerCase()}`, historyNodes(c.history), ok ? 'win' : 'lose');
+    setMessage(ok ? `Giusto! ${t.title}` : `Sbagliato! Era ${t.title.toLowerCase()}`, historyNodes(c, boxWidth()), ok ? 'win' : 'lose');
     el.btnAction.className = 'action is-next';
     el.btnAction.textContent = state.current === CARDS_PER_DAY - 1 ? 'Mostra risultato' : 'Prossima carta';
     el.btnAction.disabled = false;
@@ -318,6 +304,22 @@ function openDialog(d: HTMLDialogElement) {
   d.focus();
 }
 el.btnInfo.addEventListener('click', () => openDialog(el.info));
+// un tocco fuori dal pop-up (sullo sfondo scuro) lo chiude, come per lo zoom
+for (const d of [el.info, el.welcome]) {
+  d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+}
+// il grafico della storia è disegnato alla larghezza del box: si ridisegna se cambia
+let resizeFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (state?.revealed && !done()) renderCard();
+  });
+});
 
 // zoom: la carta com'è a schermo, ingrandita; un tocco ovunque chiude senza arrivare ai bottoni sotto
 function openZoom() {
